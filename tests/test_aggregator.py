@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from worklog.aggregator import build_dataframe
+from worklog.aggregator import _fill_month_dates, build_dataframe
 from worklog.models import DayLog, LogEntry
 
 
@@ -152,3 +152,64 @@ class TestBuildDataframe:
     def test_empty_days_returns_empty_dataframe(self):
         df = build_dataframe([], projects=["X"])
         assert len(df) == 0
+
+
+class TestFillMonthDates:
+    def test_fills_all_days_in_month(self):
+        days = [make_day("2026-01-15", entry(60.0, "Task", "X"))]
+        filled = _fill_month_dates(days)
+        assert len(filled) == 31  # January has 31 days
+
+    def test_existing_entry_preserved(self):
+        days = [make_day("2026-01-15", entry(60.0, "Task", "X"))]
+        filled = _fill_month_dates(days)
+        day_map = {d.date.isoformat(): d for d in filled}
+        assert len(day_map["2026-01-15"].entries) == 1
+
+    def test_gap_days_have_empty_entries(self):
+        days = [make_day("2026-01-15", entry(60.0, "Task", "X"))]
+        filled = _fill_month_dates(days)
+        day_map = {d.date.isoformat(): d for d in filled}
+        assert day_map["2026-01-01"].entries == []
+        assert day_map["2026-01-31"].entries == []
+
+    def test_days_are_sorted(self):
+        days = [make_day("2026-03-20"), make_day("2026-03-05")]
+        filled = _fill_month_dates(days)
+        dates = [d.date for d in filled]
+        assert dates == sorted(dates)
+
+    def test_spans_two_months(self):
+        days = [make_day("2026-01-31"), make_day("2026-02-01")]
+        filled = _fill_month_dates(days)
+        assert len(filled) == 31 + 28  # Jan + Feb 2026 (not a leap year)
+
+    def test_empty_input_returns_empty(self):
+        assert _fill_month_dates([]) == []
+
+    def test_february_leap_year(self):
+        days = [make_day("2024-02-14")]  # 2024 is a leap year
+        filled = _fill_month_dates(days)
+        assert len(filled) == 29
+
+    def test_fill_dates_in_build_dataframe(self):
+        days = [make_day("2026-01-15", entry(60.0, "Task", "X"))]
+        df = build_dataframe(days, projects=["X"], fill_dates=True)
+        assert len(df) == 31
+
+    def test_gap_rows_have_zero_time(self):
+        days = [make_day("2026-01-15", entry(60.0, "Task", "X"))]
+        df = build_dataframe(days, projects=["X"], fill_dates=True)
+        gap = df[df["date"] == "2026-01-01"].iloc[0]
+        assert gap["X"] == 0.0
+
+    def test_gap_rows_have_empty_comments(self):
+        days = [make_day("2026-01-15", entry(60.0, "Task", "X"))]
+        df = build_dataframe(days, projects=["X"], fill_dates=True)
+        gap = df[df["date"] == "2026-01-01"].iloc[0]
+        assert gap["comments"] == ""
+
+    def test_fill_false_by_default(self):
+        days = [make_day("2026-01-15", entry(60.0, "Task", "X"))]
+        df = build_dataframe(days, projects=["X"])
+        assert len(df) == 1

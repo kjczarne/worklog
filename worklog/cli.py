@@ -57,6 +57,7 @@ def main(
     projects_raw = OmegaConf.select(cfg, 'schema.projects', default=None)
     projects: Optional[list[str]] = list(projects_raw) if projects_raw is not None else None
     time_unit: str = OmegaConf.select(cfg, 'schema.time_unit', default='hours')
+    fill_dates: bool = OmegaConf.select(cfg, 'schema.fill_dates', default=False)
     work_log_heading: str = OmegaConf.select(cfg, 'parser.work_log_heading', default='Work Log')
 
     days = []
@@ -72,7 +73,7 @@ def main(
         _err.print('[yellow]No work log entries found.[/yellow]')
         raise typer.Exit(0)
 
-    df = build_dataframe(days, projects, time_unit)
+    df = build_dataframe(days, projects, time_unit, fill_dates=fill_dates)
 
     if output:
         _save(df, output)

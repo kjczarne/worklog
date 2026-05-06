@@ -1,3 +1,5 @@
+import calendar
+from datetime import date
 from typing import Optional
 
 import pandas as pd
@@ -5,11 +7,30 @@ import pandas as pd
 from .models import DayLog
 
 
+def _fill_month_dates(days: list[DayLog]) -> list[DayLog]:
+    """Expand days so every calendar day in each represented month has a row."""
+    if not days:
+        return days
+    months = {(d.date.year, d.date.month) for d in days}
+    day_map = {d.date: d for d in days}
+    result = []
+    for year, month in sorted(months):
+        _, num_days = calendar.monthrange(year, month)
+        for day_num in range(1, num_days + 1):
+            d = date(year, month, day_num)
+            result.append(day_map.get(d, DayLog(date=d, entries=[])))
+    return result
+
+
 def build_dataframe(
     days: list[DayLog],
     projects: Optional[list[str]],
     time_unit: str = "hours",
+    fill_dates: bool = False,
 ) -> pd.DataFrame:
+    if fill_dates:
+        days = _fill_month_dates(days)
+
     if not projects:
         seen: set[str] = set()
         for day in days:
@@ -33,7 +54,6 @@ def build_dataframe(
             mins = project_minutes[p]
             row[p] = mins if time_unit == "minutes" else round(mins / 60, 2)
 
-        # Concatenate all comments grouped by project
         comment_parts = [
             f"[{p}] {'; '.join(project_descs[p])}"
             for p in projects
