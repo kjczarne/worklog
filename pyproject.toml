@@ -1,0 +1,26 @@
+[project]
+name = "worklog-md"
+version = "0.1.0"
+description = "Work log parser and time aggregator"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "confuk",
+    "pandas",
+    "typer",
+    "rich",
+    "openpyxl",
+    "tabulate",
+]
+
+[project.scripts]
+worklog = "worklog.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
