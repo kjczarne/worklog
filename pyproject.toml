@@ -1,5 +1,5 @@
 [project]
-name = "worklog-md"
+name = "worklog-markdown"
 version = "0.1.0"
 description = "Work log parser and time aggregator"
 readme = "README.md"
@@ -12,6 +12,9 @@ dependencies = [
     "openpyxl",
     "tabulate",
 ]
+
+[tool.hatch.build.targets.wheel]
+packages = ["worklog"]
 
 [project.scripts]
 worklog = "worklog.cli:app"

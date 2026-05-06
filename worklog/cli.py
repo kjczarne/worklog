@@ -45,7 +45,7 @@ def _save(df: pd.DataFrame, path: Path) -> None:
 @app.command()
 def main(
     files: Annotated[list[Path], typer.Argument(help="Work log Markdown file(s)")],
-    config: Annotated[Path, typer.Option('--config', '-c', help='Config file (TOML/JSON/YAML)')],
+    config: Annotated[Path, typer.Option('--config', '-c', help='Config file (TOML/JSON/YAML)')] = Path.home() / ".config/worklog.toml",
     fmt: Annotated[str, typer.Option('--format', '-f', help='Stdout format: markdown, csv, tsv')] = 'markdown',
     output: Annotated[Optional[Path], typer.Option('--output', '-o', help='Output file (.csv/.tsv/.md/.xlsx)')] = None,
 ) -> None:

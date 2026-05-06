@@ -92,7 +92,7 @@ worklog [OPTIONS] FILES...
 
 | Option | Short | Description |
 | --- | --- | --- | --- |
-| `--config PATH` | `-c` | Config file path (required) |
+| `--config PATH` | `-c` | Config file path (`.config/worklog.toml` by default) |
 | `--format TEXT` | `-f` | Stdout format: `markdown` (default), `csv`, `tsv` |
 | `--output PATH` | `-o` | Write to file; format inferred from extension |
 
