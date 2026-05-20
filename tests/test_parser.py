@@ -122,6 +122,11 @@ class TestParseEntry:
     def test_no_project_field_returns_none(self):
         assert _parse_entry("- 1h Task with no project") is None
 
+    def test_no_project_field_returns_default(self):
+        entry = _parse_entry("- 1h Task with no project", default_project="default")
+        assert entry is not None
+        assert entry.project == "default"
+
     def test_non_list_item_returns_none(self):
         assert _parse_entry("1h Task [project:: X]") is None
 
