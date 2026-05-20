@@ -40,18 +40,21 @@ def _parse_duration_minutes(s: str) -> Optional[float]:
     return float(total) if total > 0 else None
 
 
-def _parse_entry(line: str) -> Optional[LogEntry]:
+def _parse_entry(line: str, default_project: str | None = None) -> Optional[LogEntry]:
     line = line.strip()
     if not line.startswith("-"):
         return None
     content = line[1:].strip()
 
-    fields = {
-        m.group(1): m.group(2).strip() for m in _INLINE_FIELD_RE.finditer(content)
-    }
+    fields = {m.group(1): m.group(2).strip() for m in _INLINE_FIELD_RE.finditer(content)}
     project = fields.get("project")
     if not project:
-        return None
+        # Behavior when project is `None`: skip
+        if default_project is None:
+            return None
+        # Behavior when project is `None`: use default project
+        else:
+            project = default_project
 
     worklog_tag = fields.get("worklog", "")
     if worklog_tag == "skip":
@@ -85,7 +88,9 @@ def _parse_entry(line: str) -> Optional[LogEntry]:
     return None
 
 
-def parse_file(path: Path, work_log_heading: str = "Work Log") -> list[DayLog]:
+def parse_file(
+    path: Path, work_log_heading: str = "Work Log", default_project: str | None = None
+) -> list[DayLog]:
     text = _strip_obsidian_comments(path.read_text(encoding="utf-8"))
     days: list[DayLog] = []
     current_date: Optional[date] = None
@@ -108,7 +113,7 @@ def parse_file(path: Path, work_log_heading: str = "Work Log") -> list[DayLog]:
             continue
 
         if in_work_log and current_date is not None and line.strip().startswith("-"):
-            entry = _parse_entry(line)
+            entry = _parse_entry(line, default_project=default_project)
             if entry:
                 current_entries.append(entry)
 
