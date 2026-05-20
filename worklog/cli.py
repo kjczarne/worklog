@@ -55,7 +55,8 @@ def main(
     cfg = parse_config(Path(config), "omegaconf")
 
     projects_raw = OmegaConf.select(cfg, 'schema.projects', default=None)
-    projects: Optional[list[str]] = list(projects_raw) if projects_raw is not None else None
+    projects: list[str] | None = list(projects_raw) if projects_raw is not None else None
+    default_project: str | None = OmegaConf.select(cfg, 'schema.default_project', default=None)
     time_unit: str = OmegaConf.select(cfg, 'schema.time_unit', default='hours')
     fill_dates: bool = OmegaConf.select(cfg, 'schema.fill_dates', default=False)
     work_log_heading: str = OmegaConf.select(cfg, 'parser.work_log_heading', default='Work Log')
